@@ -1,5 +1,23 @@
 # PennyPilot
 
+## 图表展示
+
+图表模块复用 `AnalyticsService` 的统计结果，支持分类占比、收支趋势、
+预算执行和组合总览，并可将图表保存为 PNG、PDF、SVG 或 JPEG。
+
+```python
+from analytics import AnalyticsService
+from charts import ChartService
+from dbmanager import DBmanager
+
+analytics = AnalyticsService(DBmanager("pennypilot.db"))
+charts = ChartService(analytics)
+
+figure = charts.create_dashboard("2026-01-01", "2026-01-31")
+charts.save_figure(figure, "reports/2026-01.png")
+charts.show_figure(figure, title="2026 年 1 月财务总览")
+```
+
 ## 项目定位
 
 PennyPilot 是一个面向个人日常消费的桌面记账工具。用户可以通过表单手动记账，也可以用自然语言描述消费内容。系统使用 AI 识别消费信息并生成消费诊断，同时由程序完成金额校验、数据统计和图表生成，兼顾记账效率与结果可靠性。
