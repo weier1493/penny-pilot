@@ -41,3 +41,23 @@ draft = service.parse("昨天午饭25.10元，今天工资5000元")
 演示使用临时数据库并预置餐饮、交通、购物、工资分类，退出后删除演示数据。
 可输入“昨天午饭25.10元，今天地铁3元，今天收到工资5000元”，核对后输入 YES 保存。
 输入“昨天吃饭花了一些钱”可演示澄清流程。演示不会修改正式账本。
+
+## 月度消费诊断
+
+```python
+from analytics import AnalyticsService
+from ai.diagnosis import DiagnosisService
+
+report = DiagnosisService(AnalyticsService(db), client).diagnose("2026-11")
+data = report.model_dump(mode="json")
+```
+
+调用方创建并持有 db 和 client，退出时关闭 client。GUI 应在工作线程调用。
+报告包含 status、message、snapshot、findings、recommendations 和 limitations。
+无账目时 status=no_data，不调用模型，仍保留已有预算。
+findings 覆盖收支、分类、逐日趋势、预算以及支出最高日复核提示。
+recommendations 由 DeepSeek 从真实证据及适用建议代码中选择，服务使用固定中文文案呈现。
+模型不能提供自由文本、金额、比例或新记录；引用不存在的证据、错误建议或额外字段会抛 DiagnosisError。
+所有数值原样来自 get_diagnosis_snapshot；最高日只进行比较筛选，不生成虚构阈值或金额。
+无历史月份和单笔明细，不确认欺诈或异常交易，也不推断长期消费习惯。
+模型错误抛 LLMError，月份错误抛 ValueError。服务不写数据库，不自动重试。
