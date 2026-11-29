@@ -61,3 +61,31 @@ recommendations 由 DeepSeek 从真实证据及适用建议代码中选择，服
 所有数值原样来自 get_diagnosis_snapshot；最高日只进行比较筛选，不生成虚构阈值或金额。
 无历史月份和单笔明细，不确认欺诈或异常交易，也不推断长期消费习惯。
 模型错误抛 LLMError，月份错误抛 ValueError。服务不写数据库，不自动重试。
+
+## 只读财务 Agent
+
+```python
+from ai.agent import FinancialAgent
+agent = FinancialAgent(db, AnalyticsService(db), client)
+reply = agent.ask("对比2026年10月和11月的消费，再看看11月预算")
+print(reply.answer)
+# reply.model_dump(mode="json") 包含 answer、results 和 limited
+agent.ask("列出11月的餐饮消费分类占比")
+agent.reset()  # 清除对话上下文
+```
+
+同一用户保留同一个 Agent 实例，不同用户不能共享实例；GUI 网络调用放工作线程。
+支持账目分页查询、月度收支、分类、预算、月份对比、记账草稿和月度诊断。
+工具参数使用严格 Pydantic 校验。日期范围最多366天，账单单页最多100笔。
+默认最多4轮、8次工具调用；记账/诊断工具各自可能再调用一次模型。
+保留最近4轮对话，reset只清理上下文，不取消记账草稿。
+记账草稿存于 agent.bookkeeping；GUI 完整展示并经用户确认后可单独调用
+agent.bookkeeping.confirm(draft_id, confirmed=True)，Agent 没有该工具，不能执行确认。
+
+模型负责选择工具及证据，最终只允许返回证据ID；程序从工具结果生成自然语言。
+这样可以保证回答数值来自真实数据，但不提供任意自由发挥的模型文案。
+月份对比提供各月原始收支及分类；不猜测消费变化原因。
+工具错误脱敏返回，模型可修正参数；达到上限则返回已有结果和limited=True。
+LLMError表示网络或响应证据校验失败，输入错误为ValueError。
+上下文仅内存保存，应用退出即清除。工具数据会发送给配置的模型服务。
+Function Calling协议参考：https://api-docs.deepseek.com/guides/tool_calls/

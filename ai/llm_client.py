@@ -63,3 +63,18 @@ class LLMClient:
         if not isinstance(result, dict):
             raise LLMError("模型 JSON 输出必须是对象。")
         return result
+
+    def chat_tools(self, messages: list[dict], tools: list[dict]) -> dict:
+        """One bounded, non-streaming Function Calling step; no automatic retries."""
+        error = False
+        try:
+            response = self._client.chat.completions.create(
+                model=self._model, messages=messages, tools=tools,
+                max_tokens=2048, extra_body={"thinking": {"type": "disabled"}})
+        except APIError:
+            error = True
+        if error:
+            raise LLMError("财务助手请求失败，请检查网络、配置和服务状态。")
+        if not response.choices or response.choices[0].finish_reason not in ("stop", "tool_calls"):
+            raise LLMError("财务助手返回空响应或未完整响应。")
+        return response.choices[0].message.model_dump(exclude_none=True)
