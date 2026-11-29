@@ -36,7 +36,7 @@ draft = service.parse("昨天午饭25.10元，今天工资5000元")
 `.\.venv\Scripts\python.exe -m unittest discover -v`
 
 运行完整交互演示（调用真实 API）：
-`.\.venv\Scripts\python.exe .\demo_bookkeeping.py`
+`.\.venv\Scripts\python.exe .\scripts\demo_bookkeeping.py`
 
 演示使用临时数据库并预置餐饮、交通、购物、工资分类，退出后删除演示数据。
 可输入“昨天午饭25.10元，今天地铁3元，今天收到工资5000元”，核对后输入 YES 保存。
@@ -89,3 +89,17 @@ agent.bookkeeping.confirm(draft_id, confirmed=True)，Agent 没有该工具，�
 LLMError表示网络或响应证据校验失败，输入错误为ValueError。
 上下文仅内存保存，应用退出即清除。工具数据会发送给配置的模型服务。
 Function Calling协议参考：https://api-docs.deepseek.com/guides/tool_calls/
+
+## 模块与目录
+
+- config.py / llm_client.py：配置、脱敏错误、文本/JSON/Function Calling。
+- bookkeeping.py：解析、校验、待确认草稿，显式确认保存。
+- diagnosis.py：真实统计快照与受约束诊断。
+- agent.py：工具路由、参数验证、轮数限制和连续对话。
+- ../tests/：AI Mock测试；后端原测试仍位于根目录。
+- ../scripts/：check_deepseek.py、demo_bookkeeping.py 和离线 demo_agent.py。
+
+离线完整 Agent 演示：`.\.venv\Scripts\python.exe .\scripts\demo_agent.py`。
+真实 Agent 使用 AIConfig.from_env() 创建 LLMClient 并传入 FinancialAgent，
+再 ask("2026年11月支出多少？")；每次问答可能触发多个付费 API 请求。
+此版本开发验收只运行 Mock 测试，未进行真实 Function Calling 联调。

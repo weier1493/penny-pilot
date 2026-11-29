@@ -1,3 +1,6 @@
+from pathlib import Path as _Path
+import sys as _sys
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
 """手动运行会发送一次真实 API 请求，可能产生费用。"""
 from ai.config import AIConfig, ConfigurationError
 from ai.llm_client import LLMClient, LLMError

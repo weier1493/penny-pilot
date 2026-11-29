@@ -65,3 +65,20 @@ class AgentTests(unittest.TestCase):
         self.client.chat_tools.assert_not_called()
 
 if __name__=='__main__':unittest.main()
+
+class FunctionCallingClientTests(unittest.TestCase):
+    def test_tool_protocol(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from ai.config import AIConfig
+        from ai.llm_client import LLMClient
+        with patch('ai.llm_client.OpenAI') as factory:
+            sdk=factory.return_value
+            message=Mock();message.model_dump.return_value=call('monthly_summary',{'month':'2026-11'})
+            sdk.chat.completions.create.return_value=SimpleNamespace(choices=[SimpleNamespace(finish_reason='tool_calls',message=message)])
+            client=LLMClient(AIConfig(api_key='mock-secret',base_url='https://api.deepseek.com',model='deepseek-flash'))
+            result=client.chat_tools([{'role':'user','content':'查询'}],[])
+            self.assertTrue(result['tool_calls'])
+            self.assertEqual(sdk.chat.completions.create.call_args.kwargs['extra_body'],{'thinking':{'type':'disabled'}})
+            sdk.chat.completions.create.return_value=SimpleNamespace(choices=[])
+            with self.assertRaises(LLMError):client.chat_tools([],[])
