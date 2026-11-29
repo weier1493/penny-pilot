@@ -1,0 +1,43 @@
+# 自然语言记账接口
+
+`BookkeepingService(db, llm)` 不拥有 LLMClient 的生命周期，调用方负责 close。
+同一轮 parse/confirm 必须使用同一个 service 实例。GUI 请在工作线程调用网络接口。
+
+```python
+from ai.config import AIConfig
+from ai.llm_client import LLMClient
+from ai.bookkeeping import BookkeepingService
+from dbmanager import DBmanager
+
+client = LLMClient(AIConfig.from_env())
+service = BookkeepingService(DBmanager("pennypilot.db"), client)
+draft = service.parse("昨天午饭25.10元，今天工资5000元")
+# draft.model_dump(mode="json") 可以转为前端所需字典
+# needs_clarification: 展示 questions，让用户重新提供完整描述并再次 parse
+# pending_confirmation: 展示 bills，仅在用户明确点击确认后执行：
+# rows = service.confirm(draft.draft_id, confirmed=True)
+# 取消：service.cancel(draft.draft_id)
+# 应用退出时：client.close()
+```
+
+数据库须事先具有合适的启用分类，服务不会创建分类。仅支持人民币。
+金额接受正数元字符串且最多两位小数，用 Decimal 转为整数分，超精度不自动舍入。
+相对日期由模型依据 today 解析；未说明日期默认当天。可显式传 `today=date(...)`。
+模型可能误解文本，账单必须人工核对。需要修改时取消旧草稿并重新解析完整描述。
+草稿仅内存保存；重启后失效。已确认草稿重复确认在同一实例内不会重复入账。
+
+错误：LLMError 为模型/网络错误，DraftError 为输入、结构或确认状态错误。
+现有后端逐笔提交，多笔保存不是原子事务。SaveError.saved_count 表示已保存数量；
+在同一 service 上使用同一 draft_id 重试可续存，不应重新解析整个批次后重存。
+进程重启后请先核对已保存记录，再处理剩余账目。跨进程不保证幂等。
+确认前重新校验启用分类；停用、改名或类型变化将阻止未保存账目入库。
+
+运行自动测试（不消耗 API）：
+`.\.venv\Scripts\python.exe -m unittest discover -v`
+
+运行完整交互演示（调用真实 API）：
+`.\.venv\Scripts\python.exe .\demo_bookkeeping.py`
+
+演示使用临时数据库并预置餐饮、交通、购物、工资分类，退出后删除演示数据。
+可输入“昨天午饭25.10元，今天地铁3元，今天收到工资5000元”，核对后输入 YES 保存。
+输入“昨天吃饭花了一些钱”可演示澄清流程。演示不会修改正式账本。

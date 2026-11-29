@@ -43,3 +43,7 @@ env/
 ENV/
 env.bak/
 venv.bak/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
