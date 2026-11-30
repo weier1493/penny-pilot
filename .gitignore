@@ -43,3 +43,15 @@ env/
 ENV/
 env.bak/
 venv.bak/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+
+# Local database files
+*.db
+*.db-wal
+*.db-shm
