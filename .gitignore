@@ -44,6 +44,7 @@ ENV/
 env.bak/
 venv.bak/
 
+<<<<<<< HEAD
 # Python cache files
 __pycache__/
 *.py[cod]
@@ -55,3 +56,8 @@ __pycache__/
 *.db
 *.db-wal
 *.db-shm
+=======
+# Python bytecode
+__pycache__/
+*.py[cod]
+>>>>>>> origin/feature/ai
