@@ -20,6 +20,7 @@ from ui.dashboard import DashboardPage
 from ui.transaction_form import TransactionForm
 from ui.transactions import TransactionsPage
 from ui.budget import BudgetPage
+from ui.ai_page import AIPage
 
 
 class MainWindow(QMainWindow):
@@ -28,60 +29,92 @@ class MainWindow(QMainWindow):
         super().__init__()
 
         self.setWindowTitle(
+
             "PennyPilot · 智能记账助手"
+
         )
 
         self.resize(1200, 800)
+
         self.setMinimumSize(900, 600)
 
-        # 初始化数据库
-        db_path = (
+        # =========================
+        # 初始化后端服务
+        # =========================
+
+        self.db_path = (
+
             Path(__file__).resolve().parent.parent
+
             / "pennypilot.db"
+
         )
 
-        self.db = DBmanager(db_path)
+        self.db = DBmanager(
 
-        # 初始化统计服务
+            self.db_path
+
+        )
+
         self.analytics = AnalyticsService(
+
             self.db
+
         )
 
-        # 初始化默认分类
         self.init_categories()
 
-        # 初始化界面
         self.init_ui()
 
     def init_categories(self):
+        """初始化默认账目分类。"""
 
         defaults = {
 
             "expense": [
+
                 "餐饮",
+
                 "交通",
+
                 "购物",
+
                 "学习",
+
                 "娱乐",
+
                 "生活用品",
+
                 "医疗",
+
                 "其他支出"
+
             ],
 
             "income": [
+
                 "生活费",
+
                 "工资",
+
                 "奖学金",
+
                 "兼职",
+
                 "其他收入"
+
             ]
+
         }
 
         for kind, names in defaults.items():
 
             existing = self.db.list_categories(
+
                 kind=kind,
+
                 active_only=False
+
             )
 
             if not existing:
@@ -89,19 +122,25 @@ class MainWindow(QMainWindow):
                 for name in names:
 
                     self.db.add_category(
+
                         name=name,
+
                         kind=kind
+
                     )
 
     def init_ui(self):
 
         central = QWidget()
+
         self.setCentralWidget(central)
 
         main_layout = QHBoxLayout(central)
 
         main_layout.setContentsMargins(
+
             0, 0, 0, 0
+
         )
 
         main_layout.setSpacing(0)
@@ -113,12 +152,15 @@ class MainWindow(QMainWindow):
         sidebar = QFrame()
 
         sidebar.setObjectName("sidebar")
+
         sidebar.setFixedWidth(220)
 
         sidebar_layout = QVBoxLayout(sidebar)
 
         sidebar_layout.setContentsMargins(
+
             16, 28, 16, 20
+
         )
 
         sidebar_layout.setSpacing(12)
@@ -150,58 +192,86 @@ class MainWindow(QMainWindow):
         self.nav_buttons = []
 
         # =========================
-        # 创建功能页面
+        # 初始化各个业务页面
         # =========================
 
         self.dashboard_page = DashboardPage(
+
             self.db,
+
             self.analytics
+
         )
 
         self.transaction_form = TransactionForm(
+
             self.db
+
         )
 
         self.transactions_page = TransactionsPage(
+
             self.db
+
         )
 
         self.budget_page = BudgetPage(
+
             self.db,
+
             self.analytics
+
         )
 
-        self.ai_page = self.create_placeholder(
-            "AI 智能助手",
-            "让人工智能帮助你理解消费。"
+        # 接入 AI 智能助手
+        self.ai_page = AIPage(
+
+            self.db_path
+
         )
 
         page_list = [
 
             (
+
                 "财务总览",
+
                 self.dashboard_page
+
             ),
 
             (
+
                 "快速记账",
+
                 self.transaction_form
+
             ),
 
             (
+
                 "账目明细",
+
                 self.transactions_page
+
             ),
 
             (
+
                 "预算管理",
+
                 self.budget_page
+
             ),
 
             (
+
                 "AI 智能助手",
+
                 self.ai_page
+
             )
+
         ]
 
         # =========================
@@ -209,17 +279,23 @@ class MainWindow(QMainWindow):
         # =========================
 
         for index, (name, page) in enumerate(
+
             page_list
+
         ):
 
             button = QPushButton(name)
 
             button.setObjectName("navButton")
+
             button.setCheckable(True)
+
             button.setFixedHeight(46)
 
             self.nav_group.addButton(
+
                 button, index
+
             )
 
             sidebar_layout.addWidget(button)
@@ -227,37 +303,57 @@ class MainWindow(QMainWindow):
             self.nav_buttons.append(button)
 
             button.clicked.connect(
+
                 lambda checked=False, i=index:
+
                 self.switch_page(i)
+
             )
 
             self.pages.addWidget(page)
 
         sidebar_layout.addStretch()
 
-        footer = QLabel("PennyPilot  ·  V0.5")
+        footer = QLabel(
+
+            "PennyPilot  ·  V0.6"
+
+        )
 
         footer.setObjectName("subtitle")
 
         sidebar_layout.addWidget(footer)
 
         # =========================
-        # 页面数据联动
+        # 页面之间的数据联动
         # =========================
 
-        # 新增账目
+        # 手动新增账目
         self.transaction_form.transaction_saved.connect(
+
             self.refresh_all
+
         )
 
         # 修改或删除账目
         self.transactions_page.transactions_changed.connect(
+
             self.refresh_finance
+
         )
 
         # 修改预算
         self.budget_page.budgets_changed.connect(
+
             self.dashboard_page.refresh
+
+        )
+
+        # AI 智能记账
+        self.ai_page.transaction_saved.connect(
+
+            self.refresh_all
+
         )
 
         # =========================
@@ -267,17 +363,22 @@ class MainWindow(QMainWindow):
         main_layout.addWidget(sidebar)
 
         main_layout.addWidget(
+
             self.pages, 1
+
         )
 
         self.switch_page(0)
 
     def switch_page(self, index):
+        """切换功能页面。"""
 
         self.pages.setCurrentIndex(index)
 
         self.nav_buttons[index].setChecked(
+
             True
+
         )
 
         # 财务总览
@@ -303,14 +404,14 @@ class MainWindow(QMainWindow):
             self.budget_page.refresh()
 
     def refresh_finance(self):
-        """账目发生变化后刷新财务与预算。"""
+        """账目修改或删除后刷新统计。"""
 
         self.dashboard_page.refresh()
 
         self.budget_page.refresh()
 
     def refresh_all(self):
-        """新增账目后刷新全部相关页面。"""
+        """新增账目后刷新所有相关页面。"""
 
         self.dashboard_page.refresh()
 
@@ -318,48 +419,13 @@ class MainWindow(QMainWindow):
 
         self.budget_page.refresh()
 
-    def create_placeholder(
-        self, name, description
-    ):
+    def closeEvent(self, event):
+        """关闭窗口前安全释放 AI 线程。"""
 
-        page = QWidget()
+        if self.ai_page.shutdown():
 
-        page.setObjectName("contentPage")
+            event.accept()
 
-        layout = QVBoxLayout(page)
+        else:
 
-        layout.setContentsMargins(
-            32, 28, 32, 28
-        )
-
-        layout.setSpacing(20)
-
-        title = QLabel(name)
-
-        title.setObjectName("pageTitle")
-
-        layout.addWidget(title)
-
-        subtitle = QLabel(description)
-
-        subtitle.setObjectName(
-            "pageDescription"
-        )
-
-        layout.addWidget(subtitle)
-
-        panel = QFrame()
-
-        panel.setObjectName("contentCard")
-
-        panel_layout = QVBoxLayout(panel)
-
-        tip = QLabel("功能模块待接入")
-
-        tip.setObjectName("placeholder")
-
-        panel_layout.addWidget(tip)
-
-        layout.addWidget(panel, 1)
-
-        return page
+            event.ignore()
