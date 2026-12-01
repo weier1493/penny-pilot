@@ -43,6 +43,7 @@ class AIDiagnosisPage(QWidget):
     # ==================================
 
     def init_ui(self):
+        """创建月份选择、任务状态和诊断报告区域。"""
 
         self.setObjectName("contentPage")
 
@@ -196,8 +197,7 @@ class AIDiagnosisPage(QWidget):
 
         self.report_output = QPlainTextEdit()
         self.report_output.setObjectName("diagnosisReportOutput")
-        # Keep the report readable even when the system uses a dark palette.
-        # Widget-local QSS takes precedence over the application stylesheet.
+        # 控件级样式优先于全局样式，确保深色系统主题下报告仍清晰可读。
         self.report_output.setStyleSheet("""
             QPlainTextEdit#diagnosisReportOutput {
                 background-color: #FFFFFF;
@@ -260,6 +260,7 @@ class AIDiagnosisPage(QWidget):
     # ==================================
 
     def run_diagnosis(self):
+        """校验运行状态并提交所选月份的诊断任务。"""
 
         if self.worker.isRunning() and not self.worker.tasks.empty():
             self.status_label.setText(
@@ -302,6 +303,7 @@ class AIDiagnosisPage(QWidget):
     # ==================================
 
     def on_succeeded(self, action, result):
+        """恢复诊断控件并展示成功生成的报告。"""
 
         if action != "diagnose":
             return
@@ -326,6 +328,7 @@ class AIDiagnosisPage(QWidget):
         error_message,
         saved_count
     ):
+        """恢复诊断控件并展示可供排查的失败信息。"""
 
         if action != "diagnose":
             return
@@ -354,6 +357,7 @@ class AIDiagnosisPage(QWidget):
 
     @staticmethod
     def format_money(cents):
+        """将整数分格式化为人民币文本。"""
 
         try:
 
@@ -369,6 +373,7 @@ class AIDiagnosisPage(QWidget):
 
     @staticmethod
     def category_name(row):
+        """从不同结构的统计行中提取可显示的分类名称。"""
 
         return (
             row.get("category_name")
@@ -382,6 +387,7 @@ class AIDiagnosisPage(QWidget):
     # ==================================
 
     def display_report(self, report):
+        """将诊断报告字典渲染为可读的纯文本。"""
 
         if not isinstance(report, dict):
 
@@ -752,6 +758,7 @@ class AIDiagnosisPage(QWidget):
     # ==================================
 
     def shutdown(self):
+        """停止诊断页面的后台工作线程。"""
 
         if not self.worker.isRunning():
 

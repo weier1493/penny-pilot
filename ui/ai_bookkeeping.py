@@ -1,3 +1,4 @@
+"""AI 自然语言记账页面，负责解析预览、用户确认和续存。"""
 
 from decimal import Decimal
 
@@ -21,6 +22,10 @@ from ui.ai_worker import AIWorker
 
 
 class AIBookkeepingPage(QWidget):
+    """自然语言记账页面。
+
+    解析和保存均通过 AIWorker 执行；只有用户明确确认后，账目才会写入数据库。
+    """
 
     # 账目保存后通知主窗口
     transaction_saved = Signal()
@@ -50,6 +55,7 @@ class AIBookkeepingPage(QWidget):
         self.update_buttons()
 
     def init_ui(self):
+        """创建输入区、请求状态和账目预览区域。"""
 
         outer_layout = QVBoxLayout(self)
 
@@ -423,6 +429,7 @@ class AIBookkeepingPage(QWidget):
         layout.addWidget(warning)
 
     def set_status(self, text, color="#75898F"):
+        """更新页面状态文本和颜色。"""
 
         self.status_label.setText(text)
 
@@ -431,6 +438,7 @@ class AIBookkeepingPage(QWidget):
         )
 
     def set_busy(self, busy):
+        """切换请求期间的忙碌状态和按钮可用性。"""
 
         self.busy = busy
 

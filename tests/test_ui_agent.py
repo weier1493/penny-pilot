@@ -1,3 +1,5 @@
+"""离屏 Qt 页面测试，覆盖 Agent 对话和诊断报告展示。"""
+
 import os
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 import time
@@ -13,6 +15,8 @@ from ui.ai_page import AIPage
 
 
 class DiagnosisPresentationTests(unittest.TestCase):
+    """复用诊断测试数据，验证报告面向用户的呈现结果。"""
+
     setUp = diagnosis_tests.DiagnosisTests.setUp
     seed = diagnosis_tests.DiagnosisTests.seed
 
@@ -48,6 +52,8 @@ class DiagnosisPresentationTests(unittest.TestCase):
 
 
 class AgentPageTests(unittest.TestCase):
+    """验证 Agent 页面交互、后台线程和标签页集成。"""
+
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
@@ -60,11 +66,15 @@ class AgentPageTests(unittest.TestCase):
         self.addCleanup(self.close_page)
 
     def close_page(self):
+        """停止页面线程并关闭窗口。"""
+
         self.assertTrue(self.page.shutdown())
         self.app.processEvents()
         self.page.close()
 
     def settle(self):
+        """处理 Qt 事件，等待异步页面请求结束。"""
+
         deadline = time.monotonic() + 3
         while self.page.busy and time.monotonic() < deadline:
             self.app.processEvents()

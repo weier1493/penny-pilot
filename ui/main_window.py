@@ -1,3 +1,4 @@
+"""PennyPilot 主窗口，负责页面导航、服务初始化和页面间刷新联动。"""
 
 from pathlib import Path
 
@@ -13,8 +14,8 @@ from PySide6.QtWidgets import (
     QButtonGroup
 )
 
-from dbmanager import DBmanager
-from analytics import AnalyticsService
+from back.dbmanager import DBmanager
+from back.analytics import AnalyticsService
 
 from ui.dashboard import DashboardPage
 from ui.transaction_form import TransactionForm
@@ -24,6 +25,10 @@ from ui.ai_page import AIPage
 
 
 class MainWindow(QMainWindow):
+    """应用主窗口。
+
+    持有数据库和统计服务，创建五个业务页面，并在数据变化后统一刷新。
+    """
 
     def __init__(self):
         super().__init__()
@@ -130,6 +135,7 @@ class MainWindow(QMainWindow):
                     )
 
     def init_ui(self):
+        """创建侧边导航、业务页面和页面间的数据联动。"""
 
         central = QWidget()
 
@@ -420,7 +426,7 @@ class MainWindow(QMainWindow):
         self.budget_page.refresh()
 
     def closeEvent(self, event):
-        """关闭窗口前安全释放 AI 线程。"""
+        """关闭窗口前安全释放 AI 线程；任一线程未退出时取消关闭。"""
 
         if self.ai_page.shutdown():
 

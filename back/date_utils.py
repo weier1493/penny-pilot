@@ -1,3 +1,5 @@
+"""日期值校验、月份范围和统计周期生成工具。"""
+
 from __future__ import annotations
 
 import calendar
@@ -6,6 +8,10 @@ from datetime import date, datetime, timedelta
 # 趋势统计支持的时间粒度。
 _GRANULARITIES = {"day", "week", "month"}
 
+
+# =========================
+# 日期值规范化
+# =========================
 
 def normalize_date(value: str | date) -> str:
     """把日期统一为 SQLite 可比较的 YYYY-MM-DD 字符串。"""
@@ -48,6 +54,10 @@ def normalize_granularity(value: str) -> str:
 
     return value
 
+
+# =========================
+# 日期区间与统计周期
+# =========================
 
 def month_bounds(month: str) -> tuple[str, str]:
     """返回某个月第一天和最后一天的日期字符串。"""

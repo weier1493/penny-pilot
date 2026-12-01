@@ -1,11 +1,17 @@
+"""手动检查 DeepSeek 配置与连通性，会发送一次真实 API 请求并可能产生费用。"""
+
 from pathlib import Path as _Path
 import sys as _sys
+
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
-"""手动运行会发送一次真实 API 请求，可能产生费用。"""
+
 from ai.config import AIConfig, ConfigurationError
 from ai.llm_client import LLMClient, LLMError
 
-def main():
+
+def main() -> int:
+    """执行一次最小请求并返回进程退出码。"""
+
     client = None
     try:
         client = LLMClient(AIConfig.from_env())
@@ -21,6 +27,7 @@ def main():
     finally:
         if client is not None:
             client.close()
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

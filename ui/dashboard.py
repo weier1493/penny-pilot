@@ -1,3 +1,4 @@
+"""财务总览页面，展示月度统计、收支图表和最近账目。"""
 
 from decimal import Decimal
 
@@ -21,10 +22,11 @@ from matplotlib.figure import Figure
 from matplotlib.font_manager import FontProperties
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 
-from date_utils import month_bounds
+from back.date_utils import month_bounds
 
 
 class DashboardPage(QWidget):
+    """按月汇总账目并绘制统计图表的首页。"""
 
     def __init__(self, db, analytics):
         super().__init__()
@@ -56,6 +58,8 @@ class DashboardPage(QWidget):
         self.init_ui()
 
     def init_ui(self):
+        """创建月份选择、统计卡片、图表和最近账目区域。"""
+
         self.setObjectName("contentPage")
 
         outer_layout = QVBoxLayout(self)

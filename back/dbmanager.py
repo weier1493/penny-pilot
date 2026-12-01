@@ -1,3 +1,5 @@
+"""SQLite 账本、分类和预算的数据访问层。"""
+
 from __future__ import annotations
 
 import sqlite3
@@ -6,7 +8,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
-from date_utils import normalize_date, normalize_month
+from back.date_utils import normalize_date, normalize_month
 
 # SQLite 等待其他连接释放锁的最长时间，单位是毫秒。
 _BUSY_TIMEOUT_MS = 5000
@@ -43,9 +45,15 @@ _REQUIRED_COLUMNS = {
 
 
 class DBmanager:
-    """负责文件型 SQLite 数据库初始化和账目数据访问。"""
+    """负责文件型 SQLite 数据库初始化和账目数据访问。
 
+    公开方法按写入、查询和内部辅助逻辑分组；所有外部调用都通过
+    独立连接执行，并使用统一的外键与超时设置。
+    """
+
+    # =========================
     # 初始化与连接管理
+    # =========================
 
     def __init__(self, db_path: str | Path = "pennypilot.db"):
         """解析数据库路径、创建父目录并初始化数据库结构。"""
@@ -187,7 +195,9 @@ class DBmanager:
         conn.execute(f"PRAGMA busy_timeout = {_BUSY_TIMEOUT_MS}")
         return conn
 
+    # =========================
     # 增：创建分类和账目
+    # =========================
 
     def add_category(self, name: str, kind: str) -> dict[str, Any]:
         """新增一个启用状态的收入或支出分类。"""
@@ -255,7 +265,9 @@ class DBmanager:
 
             return self._fetch_transaction(conn, transaction_id)
 
+    # =========================
     # 删：删除账目和预算
+    # =========================
 
     def delete_transaction(self, transaction_id: int) -> None:
         """按 ID 删除账目，记录不存在时抛出异常。"""
@@ -292,7 +304,9 @@ class DBmanager:
                 if cursor.rowcount == 0:
                     raise LookupError("budget not found")
 
+    # =========================
     # 改：修改记录、状态和预算
+    # =========================
 
     def rename_category(
         self,
@@ -484,7 +498,9 @@ class DBmanager:
 
             return self._fetch_budget(conn, category_id, month)
 
+    # =========================
     # 查：查询记录、预算和统计数据
+    # =========================
 
     def list_categories(
         self,
@@ -661,7 +677,9 @@ class DBmanager:
 
             return [self._budget_dict(row) for row in rows]
 
+    # =========================
     # 查询内部辅助
+    # =========================
 
     @staticmethod
     def _transaction_select() -> str:
@@ -944,7 +962,9 @@ class DBmanager:
             "updated_at": row["updated_at"],
         }
 
+    # =========================
     # 输入校验与通用辅助
+    # =========================
 
     @staticmethod
     def _validate_kind(value: str) -> str:

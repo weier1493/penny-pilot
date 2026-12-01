@@ -1,3 +1,4 @@
+"""快速记账页面，提供手动新增收入或支出的表单。"""
 
 from decimal import Decimal
 
@@ -18,6 +19,7 @@ from PySide6.QtWidgets import (
 
 
 class TransactionForm(QWidget):
+    """新增单笔账目的表单页面。"""
 
     # 保存成功后向主窗口发送信号
     transaction_saved = Signal()
@@ -31,6 +33,8 @@ class TransactionForm(QWidget):
         self.load_categories()
 
     def init_ui(self):
+        """创建收支类型、金额、分类、日期和备注输入控件。"""
+
         self.setObjectName("contentPage")
 
         layout = QVBoxLayout(self)

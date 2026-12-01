@@ -1,9 +1,11 @@
+"""基于数据库查询结果组装收支、预算和诊断统计数据。"""
+
 from __future__ import annotations
 
 from datetime import date
 from typing import Any
 
-from date_utils import (
+from back.date_utils import (
     build_periods,
     month_bounds,
     normalize_date,
@@ -11,7 +13,7 @@ from date_utils import (
     normalize_month,
     period_key,
 )
-from dbmanager import DBmanager
+from back.dbmanager import DBmanager
 
 _VALID_KINDS = {"expense", "income"}
 
@@ -20,7 +22,12 @@ class AnalyticsService:
     """负责统计口径、金额计算和诊断数据组装。"""
 
     def __init__(self, db: DBmanager):
+        """保存数据库管理器；统计查询不直接暴露数据库连接。"""
         self._db = db
+
+    # =========================
+    # 对外统计接口
+    # =========================
 
     def get_summary(
         self,
@@ -161,6 +168,10 @@ class AnalyticsService:
             "budget_status": _build_budget_status(budget_spending),
         }
 
+
+# =========================
+# 统计结果构建
+# =========================
 
 def _normalize_kind(value: str) -> str:
     """校验统计使用的收入或支出类型。"""

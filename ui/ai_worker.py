@@ -1,3 +1,4 @@
+"""统一承载 AI 网络与数据库任务的 Qt 后台工作线程。"""
 
 from datetime import date
 from queue import Queue
@@ -19,18 +20,19 @@ from ai.diagnosis import (
 )
 
 from ai.agent import FinancialAgent
-from analytics import AnalyticsService
-from dbmanager import DBmanager
+from back.analytics import AnalyticsService
+from back.dbmanager import DBmanager
 
 
 class AIWorker(QThread):
     """AI 服务后台工作线程。
 
-    支持：
+    支持任务：
     1. 自然语言记账解析
     2. 确认保存账目
     3. 取消记账草稿
     4. AI 月度消费诊断
+    5. 财务 Agent 问答与上下文重置
     """
 
     succeeded = Signal(str, object)
@@ -101,11 +103,20 @@ class AIWorker(QThread):
         return self.diagnosis
 
     def get_agent_service(self):
+        """获取延迟初始化的财务 Agent 服务。"""
+
         self.initialize_services()
+
         if self.analytics is None:
             self.analytics = AnalyticsService(self.db)
+
         if self.agent is None:
-            self.agent = FinancialAgent(self.db, self.analytics, self.client)
+            self.agent = FinancialAgent(
+                self.db,
+                self.analytics,
+                self.client
+            )
+
         return self.agent
 
     def run(self):
@@ -181,12 +192,17 @@ class AIWorker(QThread):
                         )
 
                     elif action == "agent_ask":
-                        result = self.get_agent_service().ask(payload).model_dump(mode="json")
+                        reply = self.get_agent_service().ask(payload)
+
+                        result = reply.model_dump(
+                            mode="json"
+                        )
 
                     elif action == "agent_reset":
-                        # Clearing an unused conversation must not require API configuration.
+                        # 未创建 Agent 时无需读取 API 配置。
                         if self.agent is not None:
                             self.agent.reset()
+
                         result = None
 
                     else:
@@ -245,8 +261,6 @@ class AIWorker(QThread):
                     pass
 
                 self.client = None
-
-    
     def shutdown(self, timeout_ms=10000):
         """安全结束后台线程，并返回是否成功退出。"""
 

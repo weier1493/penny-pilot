@@ -1,14 +1,19 @@
+"""月度消费诊断服务测试，验证统计证据约束和错误边界。"""
+
 import unittest
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock
-from dbmanager import DBmanager
-from analytics import AnalyticsService
+from back.dbmanager import DBmanager
+from back.analytics import AnalyticsService
 from ai.diagnosis import DiagnosisService, DiagnosisError
 from ai.llm_client import LLMError
 
+
 class DiagnosisTests(unittest.TestCase):
+    """诊断报告应只使用数据库产生的真实证据。"""
+
     def setUp(self):
         self.tmp=TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         self.db=DBmanager(Path(self.tmp.name)/'test.db');self.analytics=AnalyticsService(self.db)
@@ -16,6 +21,8 @@ class DiagnosisTests(unittest.TestCase):
         self.category=self.db.add_category('餐饮','expense')
         self.llm.generate_json.return_value={'recommendations':[{'evidence_id':'summary','advice':'watch_balance'}]}
     def seed(self):
+        """写入收入、支出和预算，形成可诊断的月度数据。"""
+
         self.db.add_transaction('expense',3500,self.category['id'],'2026-11-03')
         salary=self.db.add_category('工资','income')
         self.db.add_transaction('income',10000,salary['id'],'2026-11-01')
