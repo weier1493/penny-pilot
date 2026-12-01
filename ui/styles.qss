@@ -1,0 +1,194 @@
+
+/* =========================
+   全局样式
+   ========================= */
+
+QMainWindow {
+    background-color: #F3F6F6;
+}
+
+QWidget {
+    font-family: "Microsoft YaHei UI";
+    font-size: 14px;
+    color: #243B45;
+}
+
+/* =========================
+   左侧导航栏
+   ========================= */
+
+QFrame#sidebar {
+    background-color: #18343D;
+}
+
+QLabel#logo {
+    color: #FFFFFF;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+QLabel#subtitle {
+    color: #9AB9BE;
+    font-size: 12px;
+}
+
+QPushButton#navButton {
+    background-color: transparent;
+    color: #BCD0D4;
+    border: none;
+    border-radius: 8px;
+    text-align: left;
+    padding-left: 18px;
+    font-size: 15px;
+}
+
+QPushButton#navButton:hover {
+    background-color: #254952;
+    color: #FFFFFF;
+}
+
+QPushButton#navButton:checked {
+    background-color: #286557;
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+/* =========================
+   主内容区域
+   ========================= */
+
+QWidget#contentPage {
+    background-color: #F3F6F6;
+}
+
+QLabel#pageTitle {
+    font-size: 28px;
+    font-weight: bold;
+    color: #18343D;
+}
+
+QLabel#pageDescription {
+    color: #75898F;
+    font-size: 14px;
+}
+
+QFrame#contentCard {
+    background-color: #FFFFFF;
+    border: 1px solid #E4ECEC;
+    border-radius: 12px;
+}
+
+/* =========================
+   首页统计卡片
+   ========================= */
+
+QLabel#statTitle {
+    color: #75898F;
+    font-size: 14px;
+}
+
+QLabel#statValue {
+    color: #218C77;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+QLabel#placeholder {
+    color: #90A3AA;
+    font-size: 16px;
+    qproperty-alignment: AlignCenter;
+}
+
+/* =========================
+   表单标题
+   ========================= */
+
+QLabel#sectionTitle {
+    font-size: 20px;
+    font-weight: bold;
+    color: #18343D;
+}
+
+/* =========================
+   输入框、下拉框、日期选择
+   ========================= */
+
+QComboBox,
+QDoubleSpinBox,
+QDateEdit,
+QLineEdit,
+QTextEdit {
+    background-color: #FFFFFF;
+    border: 1px solid #DCE6E6;
+    border-radius: 8px;
+    padding: 10px;
+    min-height: 26px;
+    color: #243B45;
+    selection-background-color: #218C77;
+    selection-color: #FFFFFF;
+}
+
+QComboBox:focus,
+QDoubleSpinBox:focus,
+QDateEdit:focus,
+QLineEdit:focus,
+QTextEdit:focus {
+    border: 1px solid #218C77;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #FFFFFF;
+    color: #243B45;
+    selection-background-color: #E5F3EE;
+    selection-color: #218C77;
+    padding: 5px;
+    border: 1px solid #DCE6E6;
+}
+
+/* =========================
+   主要功能按钮
+   ========================= */
+
+QPushButton#primaryButton {
+    background-color: #218C77;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 10px 24px;
+}
+
+QPushButton#primaryButton:hover {
+    background-color: #197661;
+}
+
+QPushButton#primaryButton:pressed {
+    background-color: #145B4D;
+}
+
+QPushButton#primaryButton:disabled {
+    background-color: #B5C9C5;
+    color: #FFFFFF;
+}
+
+/* =========================
+   消息提示框
+   ========================= */
+
+QMessageBox {
+    background-color: #FFFFFF;
+}
+
+QMessageBox QPushButton {
+    background-color: #218C77;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    min-width: 80px;
+    padding: 8px 16px;
+}
+
+QMessageBox QPushButton:hover {
+    background-color: #197661;
+}
