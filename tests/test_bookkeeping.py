@@ -1,3 +1,5 @@
+"""自然语言记账服务的解析、校验、确认和续存测试。"""
+
 import unittest
 from datetime import date
 from tempfile import TemporaryDirectory
@@ -5,9 +7,12 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 from ai.bookkeeping import BookkeepingService, DraftError, SaveError, amount_to_cents
 from ai.llm_client import LLMError
-from dbmanager import DBmanager
+from back.dbmanager import DBmanager
+
 
 class BookkeepingTests(unittest.TestCase):
+    """验证草稿在用户确认前不会写入正式账本。"""
+
     def setUp(self):
         self.temp=TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.db=DBmanager(Path(self.temp.name)/'test.db')
@@ -17,8 +22,14 @@ class BookkeepingTests(unittest.TestCase):
         self.entry=dict(kind='expense',amount='25.10',occurred_on='2026-11-29',category_name='餐饮',note='午饭')
         self.reply([self.entry])
     def reply(self,entries,questions=None):
+        """设置模型返回的候选账目和澄清问题。"""
+
         self.llm.generate_json.return_value={'entries':entries,'questions':questions or []}
-    def count(self): return self.db.list_transactions()['total']
+
+    def count(self):
+        """返回当前数据库中的账目总数。"""
+
+        return self.db.list_transactions()['total']
     def test_multiple_preview_confirm_and_repeat(self):
         self.reply([self.entry,dict(self.entry,kind='income',amount='5000',category_name='工资')])
         draft=self.service.parse('昨天午饭25.10元，工资5000元',today=date(2026,11,30))

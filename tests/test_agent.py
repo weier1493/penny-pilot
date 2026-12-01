@@ -1,17 +1,44 @@
+"""财务 Agent 工具调用、上下文和客户端协议测试。"""
+
 import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock
+
 from ai.agent import FinancialAgent
 from ai.llm_client import LLMError
-from analytics import AnalyticsService
-from dbmanager import DBmanager
+from back.analytics import AnalyticsService
+from back.dbmanager import DBmanager
 
-def call(name,args,cid='c1'):
-    return {'role':'assistant','tool_calls':[{'id':cid,'type':'function','function':{'name':name,'arguments':json.dumps(args)}}]}
-def final(ids):return {'role':'assistant','content':json.dumps({'evidence_ids':ids})}
+
+def call(name, args, cid="c1"):
+    """构造一条包含单个工具调用的模型响应。"""
+
+    return {
+        "role": "assistant",
+        "tool_calls": [
+            {
+                "id": cid,
+                "type": "function",
+                "function": {
+                    "name": name,
+                    "arguments": json.dumps(args),
+                },
+            }
+        ],
+    }
+
+
+def final(ids):
+    """构造只返回证据编号的最终模型响应。"""
+
+    return {"role": "assistant", "content": json.dumps({"evidence_ids": ids})}
+
+
 class AgentTests(unittest.TestCase):
+    """验证 Agent 的只读工具、对话上下文和异常边界。"""
+
     def setUp(self):
         self.tmp=TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         self.db=DBmanager(Path(self.tmp.name)/'test.db');c=self.db.add_category('餐饮','expense')
@@ -64,9 +91,9 @@ class AgentTests(unittest.TestCase):
         with self.assertRaises(ValueError):self.agent.ask('')
         self.client.chat_tools.assert_not_called()
 
-if __name__=='__main__':unittest.main()
-
 class FunctionCallingClientTests(unittest.TestCase):
+    """验证 LLMClient 的 Function Calling 请求与响应解析。"""
+
     def test_tool_protocol(self):
         from types import SimpleNamespace
         from unittest.mock import patch
@@ -82,3 +109,7 @@ class FunctionCallingClientTests(unittest.TestCase):
             self.assertEqual(sdk.chat.completions.create.call_args.kwargs['extra_body'],{'thinking':{'type':'disabled'}})
             sdk.chat.completions.create.return_value=SimpleNamespace(choices=[])
             with self.assertRaises(LLMError):client.chat_tools([],[])
+
+
+if __name__ == "__main__":
+    unittest.main()

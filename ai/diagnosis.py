@@ -15,7 +15,7 @@ from pydantic import (
     ValidationError,
 )
 
-from analytics import AnalyticsService
+from back.analytics import AnalyticsService
 from .bookkeeping import JSONClient
 
 

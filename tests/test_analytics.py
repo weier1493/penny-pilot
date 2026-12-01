@@ -1,14 +1,18 @@
+"""统计分析回归测试，覆盖汇总、趋势、预算和一致性快照。"""
+
 from __future__ import annotations
 
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from analytics import AnalyticsService
-from dbmanager import DBmanager
+from back.analytics import AnalyticsService
+from back.dbmanager import DBmanager
 
 
 class AnalyticsServiceTestCase(unittest.TestCase):
+    """验证 AnalyticsService 对数据库统计结果的组装和限制。"""
+
     def setUp(self) -> None:
         self._temp_dir = TemporaryDirectory()
         self.db = DBmanager(Path(self._temp_dir.name) / "test.db")

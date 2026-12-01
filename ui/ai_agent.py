@@ -1,11 +1,15 @@
-"""Financial Agent conversation UI; all service calls run in AIWorker."""
+"""财务 Agent 对话页面，所有模型与数据库调用均交给 AIWorker 执行。"""
+
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton,
 )
+
 from ui.ai_worker import AIWorker
 
 
 class FinancialAgentPage(QWidget):
+    """支持连续追问和上下文清空的只读财务 Agent 页面。"""
+
     def __init__(self, db_path, parent=None):
         super().__init__(parent)
         self.worker = AIWorker(db_path, self)
@@ -58,18 +62,24 @@ class FinancialAgentPage(QWidget):
         layout.addLayout(row)
 
     def set_busy(self, busy):
+        """切换请求期间各交互控件的可用状态。"""
+
         self.busy = busy
         self.send_button.setEnabled(not busy)
         self.reset_button.setEnabled(not busy)
         self.question.setEnabled(not busy)
 
     def submit(self, action, payload=None):
+        """启动工作线程并提交 Agent 任务。"""
+
         self.set_busy(True)
         if not self.worker.isRunning():
             self.worker.start()
         self.worker.submit(action, payload)
 
     def send(self):
+        """校验用户问题并提交一次 Agent 问答。"""
+
         if self.busy:
             return
         text = self.question.toPlainText().strip()
@@ -82,11 +92,15 @@ class FinancialAgentPage(QWidget):
         self.submit("agent_ask", text)
 
     def reset_conversation(self):
+        """清空 Agent 的上下文，不修改账目和记账草稿。"""
+
         if not self.busy:
             self.status.setText("正在清空对话……")
             self.submit("agent_reset")
 
     def on_succeeded(self, action, result):
+        """将 Agent 的回答或清空结果写入对话区域。"""
+
         if action not in ("agent_ask", "agent_reset"):
             return
         self.set_busy(False)
@@ -95,11 +109,20 @@ class FinancialAgentPage(QWidget):
             self.question.clear()
             self.status.setText("对话已清空；账目和记账草稿不变。")
         else:
-            self.conversation.appendPlainText("财务助手：\n" + result["answer"] + "\n")
-            self.status.setText("已达到本轮调用上限，可缩小问题范围后继续提问。" if result.get("limited") else "已完成，可继续追问。")
+            self.conversation.appendPlainText(
+                "财务助手：\n" + result["answer"] + "\n"
+            )
+            if result.get("limited"):
+                self.status.setText(
+                    "已达到本轮调用上限，可缩小问题范围后继续提问。"
+                )
+            else:
+                self.status.setText("已完成，可继续追问。")
         self.question.setFocus()
 
     def on_failed(self, action, message, saved_count):
+        """恢复交互控件并展示 Agent 失败信息。"""
+
         if action not in ("agent_ask", "agent_reset"):
             return
         self.set_busy(False)
@@ -107,4 +130,6 @@ class FinancialAgentPage(QWidget):
         self.conversation.appendPlainText("财务助手：\n" + message + "\n")
 
     def shutdown(self):
+        """停止当前页面的后台工作线程。"""
+
         return self.worker.shutdown(timeout_ms=10000)

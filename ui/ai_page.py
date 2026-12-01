@@ -1,3 +1,4 @@
+"""AI 智能助手汇总页，组合记账、诊断和 Agent 三个标签页。"""
 
 from PySide6.QtCore import Signal
 
@@ -6,8 +7,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QLabel,
     QTabWidget,
-    QFrame,
-    QMessageBox
+    QFrame
 )
 
 from ui.ai_bookkeeping import AIBookkeepingPage
@@ -16,6 +16,10 @@ from ui.ai_agent import FinancialAgentPage
 
 
 class AIPage(QWidget):
+    """承载所有 AI 功能的容器页面。
+
+    对外只暴露账目保存信号和整页关闭入口，具体 AI 业务由三个子页面处理。
+    """
 
     transaction_saved = Signal()
 
@@ -27,6 +31,7 @@ class AIPage(QWidget):
         self.init_ui()
 
     def init_ui(self):
+        """创建页面标题、选项卡及三个 AI 子页面。"""
 
         self.setObjectName(
             "contentPage"
@@ -156,6 +161,7 @@ class AIPage(QWidget):
         title_text,
         description
     ):
+        """创建统一的未接入功能占位页。"""
 
         page = QWidget()
 
@@ -230,15 +236,19 @@ class AIPage(QWidget):
     # =====================================
 
     def shutdown(self):
+        """关闭所有 AI 子页面的工作线程。
 
-      bookkeeping_ok = self.bookkeeping_page.shutdown()
+        只有三个子页面都成功退出时才返回 True；任一页面拒绝退出时保留主窗口。
+        """
 
-      diagnosis_ok = self.diagnosis_page.shutdown()
+        bookkeeping_ok = self.bookkeeping_page.shutdown()
 
-      agent_ok = self.agent_page.shutdown()
+        diagnosis_ok = self.diagnosis_page.shutdown()
 
-      return (
-        bookkeeping_ok is not False
-        and diagnosis_ok is not False
-        and agent_ok is not False
-      )
+        agent_ok = self.agent_page.shutdown()
+
+        return (
+            bookkeeping_ok is not False
+            and diagnosis_ok is not False
+            and agent_ok is not False
+        )

@@ -1,3 +1,4 @@
+"""预算管理页面，用于设置和跟踪月度分类预算。"""
 
 from decimal import Decimal
 
@@ -30,6 +31,7 @@ def format_money(cents):
 # =====================================
 
 class BudgetDialog(QDialog):
+    """新增或修改单条分类预算的对话框。"""
 
     def __init__(
         self, db, month, budget=None, parent=None
@@ -49,6 +51,7 @@ class BudgetDialog(QDialog):
         self.init_ui()
 
     def init_ui(self):
+        """创建预算月份、分类和金额输入区域。"""
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 24, 24, 24)
@@ -181,6 +184,7 @@ class BudgetDialog(QDialog):
         layout.addLayout(buttons)
 
     def save_budget(self):
+        """校验分类和金额后保存分类预算。"""
 
         category_id = (
             self.category_input.currentData()
@@ -269,6 +273,7 @@ class BudgetDialog(QDialog):
 # =====================================
 
 class BudgetPage(QWidget):
+    """展示月度预算总额、使用率和分类执行情况。"""
 
     budgets_changed = Signal()
 
@@ -291,6 +296,7 @@ class BudgetPage(QWidget):
         self.init_ui()
 
     def init_ui(self):
+        """创建月份选择、预算统计、整体进度和分类预算列表。"""
 
         self.setObjectName("contentPage")
 
@@ -606,6 +612,7 @@ class BudgetPage(QWidget):
     def create_stat_card(
         self, key, title, color
     ):
+        """创建一张预算统计卡片。"""
 
         card = QFrame()
 
@@ -640,12 +647,14 @@ class BudgetPage(QWidget):
         return card
 
     def month_text(self):
+        """返回当前查看月份的 yyyy-MM 文本。"""
 
         return self.current_month.toString(
             "yyyy-MM"
         )
 
     def change_month(self, offset):
+        """切换到前后月份并刷新预算数据。"""
 
         self.current_month = (
             self.current_month.addMonths(offset)
@@ -654,6 +663,7 @@ class BudgetPage(QWidget):
         self.refresh()
 
     def reset_month(self):
+        """返回当前自然月并刷新预算数据。"""
 
         today = QDate.currentDate()
 
@@ -669,6 +679,7 @@ class BudgetPage(QWidget):
     def set_progress_style(
         progress, color
     ):
+        """为预算进度条设置统一外观和状态颜色。"""
 
         progress.setStyleSheet(f"""
             QProgressBar {{
@@ -684,6 +695,7 @@ class BudgetPage(QWidget):
         """)
 
     def clear_budget_list(self):
+        """移除旧的分类预算卡片，准备重新渲染。"""
 
         while self.budget_list.count():
 
@@ -1126,6 +1138,7 @@ class BudgetPage(QWidget):
         return frame
 
     def add_budget(self):
+        """打开对话框并为当前月份新增预算。"""
 
         try:
 
@@ -1158,6 +1171,7 @@ class BudgetPage(QWidget):
             )
 
     def edit_budget(self, budget):
+        """打开对话框修改指定分类预算。"""
 
         try:
 
@@ -1185,6 +1199,7 @@ class BudgetPage(QWidget):
             )
 
     def delete_budget(self, budget):
+        """确认后删除指定分类的本月预算。"""
 
         category = budget["category_name"]
 

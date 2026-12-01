@@ -1,3 +1,5 @@
+"""AI 配置和模型客户端测试，全部使用 Mock，不访问网络。"""
+
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,8 +9,13 @@ from openai import APIError, APIConnectionError, APITimeoutError
 from ai.config import AIConfig, ConfigurationError
 from ai.llm_client import LLMClient, LLMError
 
+
 class ConfigTests(unittest.TestCase):
+    """验证环境配置读取、缺失项和密钥脱敏。"""
+
     def load(self, text):
+        """在临时目录中写入配置并加载。"""
+
         with TemporaryDirectory() as folder:
             path = Path(folder) / '.env'
             path.write_text(text, encoding='utf-8')
@@ -29,6 +36,8 @@ class ConfigTests(unittest.TestCase):
             self.load('DEEPSEEK_API_KEY=mock-secret\nDEEPSEEK_BASE_URL=http://example.com\nDEEPSEEK_MODEL=test')
 
 class ClientTests(unittest.TestCase):
+    """验证文本、JSON 请求及客户端错误处理。"""
+
     def setUp(self):
         self.patch = patch('ai.llm_client.OpenAI')
         self.factory = self.patch.start()
@@ -39,6 +48,8 @@ class ClientTests(unittest.TestCase):
         self.respond(' OK ')
 
     def respond(self, content, finish='stop'):
+        """设置下一次模型调用的固定响应。"""
+
         self.call.return_value = NS(choices=[NS(message=NS(content=content), finish_reason=finish)])
 
     def test_text_and_options(self):

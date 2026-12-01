@@ -1,3 +1,4 @@
+"""账目明细页面，提供筛选、分页、编辑和删除账目的功能。"""
 
 from decimal import Decimal
 
@@ -31,6 +32,7 @@ from PySide6.QtWidgets import (
 # =====================================
 
 class TransactionEditDialog(QDialog):
+    """编辑单笔现有账目的模态对话框。"""
 
     def __init__(self, db, transaction, parent=None):
         super().__init__(parent)
@@ -44,6 +46,8 @@ class TransactionEditDialog(QDialog):
         self.init_ui()
 
     def init_ui(self):
+        """创建账目编辑表单并载入原有字段。"""
+
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 24, 24, 24)
         layout.setSpacing(18)
@@ -143,6 +147,8 @@ class TransactionEditDialog(QDialog):
         )
 
     def load_categories(self):
+        """按收支类型加载分类，并保留历史账目的停用分类。"""
+
         kind = self.kind_input.currentData()
 
         self.category_input.clear()
@@ -168,6 +174,8 @@ class TransactionEditDialog(QDialog):
             )
 
     def save_changes(self):
+        """校验输入并仅提交发生变化的账目字段。"""
+
         kind = self.kind_input.currentData()
 
         amount_cents = int(
@@ -230,6 +238,7 @@ class TransactionEditDialog(QDialog):
 # =====================================
 
 class TransactionsPage(QWidget):
+    """可筛选和分页管理历史账目的页面。"""
 
     # 账目发生变化时通知主窗口
     transactions_changed = Signal()
@@ -247,6 +256,8 @@ class TransactionsPage(QWidget):
         self.refresh()
 
     def init_ui(self):
+        """创建筛选区、账目表格、分页和操作按钮。"""
+
         self.setObjectName("contentPage")
 
         layout = QVBoxLayout(self)
@@ -530,6 +541,8 @@ class TransactionsPage(QWidget):
             self.category_filter.blockSignals(False)
 
     def on_kind_changed(self):
+        """收支类型变化后刷新分类选项并重新查询。"""
+
         self.load_categories()
         self.search()
 
@@ -699,11 +712,15 @@ class TransactionsPage(QWidget):
             )
 
     def previous_page(self):
+        """切换到上一页账目。"""
+
         if self.current_page > 1:
             self.current_page -= 1
             self.refresh()
 
     def next_page(self):
+        """切换到下一页账目。"""
+
         if self.current_page * self.page_size < self.total:
             self.current_page += 1
             self.refresh()
